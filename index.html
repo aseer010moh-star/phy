@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الفيزياء التفاعلي - دفعة نسايم 2027</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #0f172a; margin: 0; padding: 20px; user-select: none; }
+        .quiz-container { max-width: 850px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: relative; border-top: 6px solid #2563eb; }
+        h1 { color: #1e40af; text-align: center; margin-bottom: 5px; font-size: 26px; }
+        h2 { color: #3b82f6; text-align: center; margin-top: 0; margin-bottom: 30px; font-size: 18px; font-weight: normal; }
+        .name-section { background: #eff6ff; border: 2px dashed #3b82f6; padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+        .name-section label { font-size: 18px; font-weight: bold; color: #1e40af; display: block; margin-bottom: 10px; }
+        .name-input { width: 80%; max-width: 400px; padding: 12px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 8px; text-align: center; outline: none; }
+        .name-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.2); }
+        .timer-badge { position: fixed; top: 20px; left: 20px; background: #dc2626; color: white; padding: 10px 20px; font-size: 18px; font-weight: bold; border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 1000; direction: ltr; display: flex; gap: 5px; align-items: center; }
+        .question-card { background: #ffffff; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .question-text { font-size: 17px; font-weight: bold; color: #0f172a; margin-bottom: 15px; line-height: 1.6; }
+        .svg-container { text-align: center; margin: 15px 0; background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; overflow-x: auto; }
+        .options-list { list-style: none; padding: 0; margin: 0; }
+        .option-item { margin-bottom: 10px; }
+        .option-item label { display: block; padding: 12px 15px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .option-item input { display: none; }
+        .option-item input:checked + label { border-color: #2563eb; background: #eff6ff; font-weight: bold; color: #1e40af; }
+        .btn-submit { display: block; width: 100%; background: #2563eb; color: white; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 20px; transition: background 0.2s; }
+        .btn-submit:hover { background: #1d4ed8; }
+        .result-section { display: none; text-align: center; margin-top: 30px; padding: 20px; background: #eff6ff; border: 2px solid #2563eb; border-radius: 10px; }
+        .score { font-size: 24px; font-weight: bold; color: #1e40af; }
+        .explanation { display: none; margin-top: 10px; padding: 10px; background: #f1f5f9; border-left: 4px solid #64748b; font-size: 14px; color: #334155; border-radius: 4px; line-height: 1.5; }
+        .correct-answer label { border-color: #16a34a !important; background: #dcfce7 !important; color: #15803d; font-weight: bold; }
+        .wrong-answer label { border-color: #dc2626 !important; background: #fee2e2 !important; color: #991b1b; }
+        .warning-box { display: none; background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: bold; }
+        @media (max-width: 768px) {
+            .timer-badge { position: sticky; top: 10px; left: auto; right: 10px; margin-bottom: 15px; width: fit-content; float: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="timer-badge">
+    <span>الوقت المتبقي:</span>
+    <span id="timerDisplay">38:00</span>
+</div>
+
+<div class="quiz-container">
+    <h1>اختبار الفيزياء - التيار الكهربي وقانون أوم</h1>
+    <h2>إعداد Mr / Mohamed Ameen</h2>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-bottom: 30px;">
+
+    <div id="warningBox" class="warning-box"></div>
+
+    <div class="name-section" id="nameContainer">
+        <label for="studentName">⚡ اكتب اسمك ثلاثي لبدء الاختبار:</label>
+        <input type="text" id="studentName" class="name-input" placeholder="اكتب اسمك ثلاثي" required>
+    </div>
+
+    <form id="quizForm">
+        <div id="questionsContainer"></div>
+        <button type="button" id="submitBtn" class="btn-submit" onclick="calculateResult(false)">عرض النتيجة وتصحيح المسائل</button>
+    </form>
+
+    <div id="resultSection" class="result-section">
+        <p class="score" id="scoreText"></p>
+        <p id="statusNotice" style="font-weight: bold; color: #dc2626; display: none;"></p>
+        <p style="font-size: 16px; color: #1e40af; font-weight: bold;">🎯 تم إرسال نتيجتك بنجاح ومباشرة إلى التليجرام الخاص بالمستر!</p>
+        <p style="font-size: 16px; color: #334155; margin-top: 20px;">راجع إجاباتك أسفل كل سؤال لتفهم خطوات الحل والتريكات!</p>
+    </div>
+</div>
+
+<script>
+    const quizId = "physics_ch1_v2_2027"; 
+    
+    const questions = [
+        {
+            q: "فيما يلي عبارات سجلها بعض الطلاب لوصف ما يحدث في الدائرة الكهربية الموضحة بالشكل:<br>(I) العمود الكهربي مصدر للإلكترونات الحرة عبر الدائرة.<br>(II) العمود الكهربي مصدر للطاقة التي تدفع الإلكترونات الحرة عبر الدائرة.<br>(III) تتحول الطاقة الكهربية إلى صور أخرى من الطاقة في فتيلة المصباح.<br>أي هذه العبارات صحيحة علمياً؟",
+            svg: `<svg width="300" height="140" viewBox="0 0 300 140"><rect x="30" y="45" width="50" height="50" rx="5" fill="#facc15" stroke="#000" stroke-width="2"/><text x="55" y="75" font-size="14" font-weight="bold" text-anchor="middle">بطارية</text><circle cx="230" cy="70" r="25" fill="#fef08a" stroke="#000" stroke-width="2"/><text x="230" y="75" font-size="12" font-weight="bold" text-anchor="middle">مصباح</text><path d="M 80 70 L 205 70" stroke="#000" stroke-width="2.5"/><path d="M 55 95 L 55 125 L 230 125 L 230 95" fill="none" stroke="#000" stroke-width="2.5"/></svg>`,
+            a: ["العبارتان (I) ، (II)", "العبارتان (I) ، (III)", "العبارتان (II) ، (III)", "العبارات الثلاث صحيحة"],
+            c: 2,
+            e: "العمود الكهربي ليس مصدراً للإلكترونات بل يوفر الشغل/الطاقة اللازمة لدفعها، وتتحول الطاقة في المصباح لطاقة حرارية وضوئية."
+        },
+        {
+            q: "الشكل المقابل يمثل جزءاً من دائرة كهربية مغلقة مبين به الجهد الكهربي لأربع نقاط d, c, b, a. فإن اتجاه حركة الإلكترونات الحرة بالشكل يكون:",
+            svg: `<svg width="360" height="130" viewBox="0 0 360 130"><line x1="40" y1="70" x2="320" y2="70" stroke="#000" stroke-width="2.5"/><line x1="180" y1="25" x2="180" y2="110" stroke="#000" stroke-width="2.5"/><circle cx="40" cy="70" r="6" fill="#2563eb"/><text x="40" y="55" font-size="13" font-weight="bold" text-anchor="middle">a (+30V)</text><circle cx="180" cy="25" r="6" fill="#2563eb"/><text x="180" y="15" font-size="13" font-weight="bold" text-anchor="middle">b (-50V)</text><circle cx="320" cy="70" r="6" fill="#2563eb"/><text x="320" y="55" font-size="13" font-weight="bold" text-anchor="middle">c (+20V)</text><circle cx="180" cy="70" r="6" fill="#2563eb"/><text x="185" y="90" font-size="13" font-weight="bold">d (0V أرضي)</text></svg>`,
+            a: ["من النقطة a إلى النقطة d", "من النقطة d إلى النقطة c", "من النقطة d إلى النقطة b", "جميع ما سبق صحيح"],
+            c: 3,
+            e: "حركة الإلكترونات (الاتجاه الفعلي) تكون من الجهد الأقل (الأكثر سالباً) إلى الجهد الأعلى."
+        },
+        {
+            q: "ما فرق الجهد بين نقطتين عندما يلزم بذل شغل 160J لنقل 10²⁰ إلكترون بينهما؟ (علماً بأن شحنة الإلكترون e = 1.6×10⁻¹⁹ C)",
+            svg: "",
+            a: ["0.1 V", "10 V", "25 V", "250 V"],
+            c: 1,
+            e: "Q = n × e = 10²⁰ × 1.6×10⁻¹⁹ = 16 C. إذن V = W / Q = 160 / 16 = 10 V."
+        },
+        {
+            q: "في الشكل المقابل يمر تيار كهربي مستمر في المقاومة R، إذا كان الشغل المبذول لنقل كمية من الشحنة 10C بين النقطتين x, y يساوي 100J، وكان جهد النقطة x يساوي +5V، فإن جهد النقطة (y) يساوي:",
+            svg: `<svg width="280" height="80" viewBox="0 0 280 80"><line x1="30" y1="40" x2="250" y2="40" stroke="#000" stroke-width="2.5"/><rect x="100" y="25" width="80" height="30" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="140" y="45" font-size="15" font-weight="bold" text-anchor="middle">R</text><circle cx="40" cy="40" r="5" fill="#2563eb"/><text x="40" y="25" font-size="13" font-weight="bold" text-anchor="middle">x (+5V)</text><circle cx="240" cy="40" r="5" fill="#2563eb"/><text x="240" y="25" font-size="13" font-weight="bold" text-anchor="middle">y</text></svg>`,
+            a: ["15 V", "5 V", "-5 V", "-15 V"],
+            c: 2,
+            e: "V_xy = W / Q = 100 / 10 = 10 V. بما أن التيار ينتقل من x إلى y فإن: V_x - V_y = 10 => 5 - V_y = 10 => V_y = -5 V."
+        },
+        {
+            q: "الشكل البياني المقابل يمثل العلاقة بين الشغل المبذول (W) ونقل شحنة (Q) لموصلين x و y، فإن النسب بين فرقي الجهد عبر الموصلين (V_x / V_y) تساوي:",
+            svg: `<svg width="260" height="180" viewBox="0 0 260 180"><line x1="40" y1="150" x2="230" y2="150" stroke="#000" stroke-width="2.5"/><line x1="40" y1="150" x2="40" y2="20" stroke="#000" stroke-width="2.5"/><text x="20" y="30" font-size="14" font-weight="bold">W</text><text x="220" y="170" font-size="14" font-weight="bold">Q</text><line x1="40" y1="150" x2="150" y2="30" stroke="#dc2626" stroke-width="3"/><line x1="40" y1="150" x2="200" y2="85" stroke="#2563eb" stroke-width="3"/><text x="155" y="30" font-size="15" font-weight="bold" fill="#dc2626">X</text><text x="205" y="85" font-size="15" font-weight="bold" fill="#2563eb">Y</text><text x="110" y="140" font-size="12" font-weight="bold">20°</text><text x="80" y="110" font-size="12" font-weight="bold">30°</text></svg>`,
+            a: ["0.31", "0.63", "1.59", "3.27"],
+            c: 3,
+            e: "ميل المنحنى يمثل V = W/Q. ميل X هو tan(30+20) = tan(50°). ميل Y هو tan(20°). النسبة = tan(50°)/tan(20°) ≈ 3.27."
+        },
+        {
+            q: "في الشكل المقابل دائرة كهربية، فعند تحريك الزالق من النقطة (a) إلى النقطة (b)، فإن خارج قسمة (قراءة الجهاز x / قراءة الجهاز y) لا يتغير لأنه يساوي:",
+            svg: `<svg width="280" height="130" viewBox="0 0 280 130"><rect x="40" y="50" width="200" height="40" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="140" cy="25" r="16" fill="#fff" stroke="#000" stroke-width="2"/><text x="140" y="30" font-size="14" font-weight="bold" text-anchor="middle">X</text><circle cx="140" cy="105" r="16" fill="#fff" stroke="#000" stroke-width="2"/><text x="140" y="110" font-size="14" font-weight="bold" text-anchor="middle">Y</text><line x1="140" y1="50" x2="140" y2="41" stroke="#000" stroke-width="2"/><line x1="140" y1="90" x2="140" y2="89" stroke="#000" stroke-width="2"/><text x="45" y="42" font-size="12" font-weight="bold">a</text><text x="225" y="42" font-size="12" font-weight="bold">b</text></svg>`,
+            a: ["المقاومة المكافئة بالدائرة", "مقلوب المقاومة المكافئة", "قيمة المقاومة الثابتة (R)", "مقلوب قيمة المقاومة الثابتة (R)"],
+            c: 2,
+            e: "الجهاز X يمثل الأميتر (I) والجهاز Y يمثل الفولتميتر (V) على المقاومة الثابتة، والنسبة V/I تساوي دائماً قيمة المقاومة الثابتة R."
+        },
+        {
+            q: "الشكل المقابل يمثل جزءاً من دائرة كهربية، فتكون نسبة الشغل المبذول لنقل كمية من الشحنة بين النقطتين a,b إلى الشغل لنقل نفس الشحنة بين b,c هي (W_ab / W_bc):",
+            svg: `<svg width="300" height="80" viewBox="0 0 300 80"><line x1="20" y1="40" x2="280" y2="40" stroke="#000" stroke-width="2.5"/><text x="25" y="25" font-size="13" font-weight="bold">2A</text><rect x="60" y="25" width="60" height="30" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="90" y="20" font-size="13" font-weight="bold" text-anchor="middle">2Ω</text><rect x="180" y="25" width="60" height="30" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="210" y="20" font-size="13" font-weight="bold" text-anchor="middle">3Ω</text><circle cx="35" cy="40" r="4" fill="#000"/><text x="35" y="60" font-size="13" font-weight="bold">a</text><circle cx="150" cy="40" r="4" fill="#000"/><text x="150" y="60" font-size="13" font-weight="bold">b</text><circle cx="260" cy="40" r="4" fill="#000"/><text x="260" y="60" font-size="13" font-weight="bold">c</text></svg>`,
+            a: ["3 / 2", "2 / 3", "4 / 3", "3 / 4"],
+            c: 1,
+            e: "W = V × Q = I × R × Q. وبما أن I و Q ثابتان، فإن W تتناسب طردياً مع R. إذن W_ab / W_bc = R_1 / R_2 = 2 / 3."
+        },
+        {
+            q: "موصل مقاومته 5Ω يمر به تيار شدته 1A، فإذا مر بنفس الموصل تيار شدته 2A مع ثبوت درجة حرارته، فإن مقاومته تساوي:",
+            svg: "",
+            a: ["2.5 Ω", "5 Ω", "10 Ω", "20 Ω"],
+            c: 1,
+            e: "المقاومة تؤثر في شدة التيار ولكن شدة التيار لا تؤثر في قيمة المقاومة ثابتة الحرارة."
+        },
+        {
+            q: "في أي من الحالات الآتية يمر بالمقاومة التيار ذو الشدة الأقل؟",
+            svg: `<svg width="340" height="90" viewBox="0 0 340 90"><g transform="translate(10,15)"><rect x="0" y="20" width="55" height="25" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="27" y="15" font-size="12" font-weight="bold" text-anchor="middle">1V</text><text x="27" y="60" font-size="12" font-weight="bold" text-anchor="middle">R (أ)</text></g><g transform="translate(90,15)"><rect x="0" y="20" width="55" height="25" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="27" y="15" font-size="12" font-weight="bold" text-anchor="middle">2V</text><text x="27" y="60" font-size="12" font-weight="bold" text-anchor="middle">0.5R (ب)</text></g><g transform="translate(170,15)"><rect x="0" y="20" width="55" height="25" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="27" y="15" font-size="12" font-weight="bold" text-anchor="middle">3V</text><text x="27" y="60" font-size="12" font-weight="bold" text-anchor="middle">4R (ج)</text></g><g transform="translate(250,15)"><rect x="0" y="20" width="55" height="25" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="27" y="15" font-size="12" font-weight="bold" text-anchor="middle">4V</text><text x="27" y="60" font-size="12" font-weight="bold" text-anchor="middle">(1/3)R (د)</text></g></svg>`,
+            a: ["الحالة (أ)", "الحالة (ب)", "الحالة (ج)", "الحالة (د)"],
+            c: 2,
+            e: "نحسب I = V/R لكل حالة: (أ) 1/1 = 1 ، (ب) 2/0.5 = 4 ، (ج) 3/4 = 0.75 ، (د) 4/(1/3) = 12. الأقل شدة تيار هي (ج)."
+        },
+        {
+            q: "تتصل بطارية قوتها الدافعة الكهربية 8V مهملة المقاومة الداخلية بمصباح كهربائي مقاومته 3.2Ω، فيكون عدد الإلكترونات المارة عبر مقطع المصباح كل دقيقة يساوي ........ إلكترون.",
+            svg: "",
+            a: ["6.1 × 10¹⁹", "7.6 × 10¹⁹", "9.4 × 10²⁰", "9.8 × 10²¹"],
+            c: 2,
+            e: "I = V/R = 8 / 3.2 = 2.5 A. ثم Q = I × t = 2.5 × 60 = 150 C. عدد الإلكترونات n = Q / e = 150 / 1.6×10⁻¹⁹ ≈ 9.4 × 10²⁰."
+        },
+        {
+            q: "في الدائرة الكهربية المقابلة، إذا مرت شحنة مقدارها 2C خلال 0.8s وكان الشغل المبذول لنقلها هو 5J، فإن قيمة المقاومة R تساوي:",
+            svg: `<svg width="260" height="120" viewBox="0 0 260 120"><rect x="90" y="20" width="80" height="30" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="130" y="15" font-size="14" font-weight="bold" text-anchor="middle">R</text><path d="M 30 35 L 90 35 M 170 35 L 230 35 L 230 95 L 30 95 Z" fill="none" stroke="#000" stroke-width="2.5"/><line x1="120" y1="85" x2="120" y2="105" stroke="#000" stroke-width="3"/><line x1="135" y1="88" x2="135" y2="102" stroke="#000" stroke-width="1.5"/></svg>`,
+            a: ["0.5 Ω", "1 Ω", "2 Ω", "2.5 Ω"],
+            c: 1,
+            e: "I = Q/t = 2 / 0.8 = 2.5 A. فرق الجهد V = W/Q = 5 / 2 = 2.5 V. إذن R = V / I = 2.5 / 2.5 = 1 Ω."
+        },
+        {
+            q: "الأشكال البيانية التالية تمثل العلاقة بين شدة التيار (I) والجهد (V) لثلاث مكونات x, y, z. أي من هذه المكونات يخضع لقانون أوم؟",
+            svg: `<svg width="360" height="130" viewBox="0 0 360 130"><g transform="translate(10,10)"><path d="M 15 90 Q 25 30 90 15" stroke="#2563eb" fill="none" stroke-width="2.5"/><line x1="15" y1="90" x2="95" y2="90" stroke="#000" stroke-width="2"/><line x1="15" y1="90" x2="15" y2="10" stroke="#000" stroke-width="2"/><text x="95" y="105" font-size="12" font-weight="bold">V</text><text x="5" y="15" font-size="12" font-weight="bold">I</text><text x="50" y="115" font-size="13" font-weight="bold" text-anchor="middle">المكون (x)</text></g><g transform="translate(130,10)"><line x1="15" y1="90" x2="90" y2="15" stroke="#2563eb" stroke-width="2.5"/><line x1="15" y1="90" x2="95" y2="90" stroke="#000" stroke-width="2"/><line x1="15" y1="90" x2="15" y2="10" stroke="#000" stroke-width="2"/><text x="95" y="105" font-size="12" font-weight="bold">V</text><text x="5" y="15" font-size="12" font-weight="bold">I</text><text x="50" y="115" font-size="13" font-weight="bold" text-anchor="middle">المكون (y)</text></g><g transform="translate(250,10)"><path d="M 15 90 L 60 90 Q 80 85 90 15" stroke="#2563eb" fill="none" stroke-width="2.5"/><line x1="15" y1="90" x2="95" y2="90" stroke="#000" stroke-width="2"/><line x1="15" y1="90" x2="15" y2="10" stroke="#000" stroke-width="2"/><text x="95" y="105" font-size="12" font-weight="bold">V</text><text x="5" y="15" font-size="12" font-weight="bold">I</text><text x="50" y="115" font-size="13" font-weight="bold" text-anchor="middle">المكون (z)</text></g></svg>`,
+            a: ["المكون x فقط", "المكون y فقط", "المكون z فقط", "المكونان x و z"],
+            c: 1,
+            e: "قانون أوم ينص على وجود علاقة طردية خطية مستقيمة تنمو بانتظام بين I و V عند ثبوت الحرارة (المكون y)."
+        },
+        {
+            q: "الشكل البياني يمثل العلاقة بين I و V لموصل معدني عند درجة حرارة الغرفة (شكل 1). أي الخطوط البيانية A, B, C, D في (شكل 2) يمثل العلاقة بين R و I عند درجة حرارة الغرفة؟",
+            svg: `<svg width="340" height="140" viewBox="0 0 340 140"><g transform="translate(10,10)"><line x1="25" y1="100" x2="120" y2="20" stroke="#2563eb" stroke-width="2.5"/><line x1="25" y1="100" x2="130" y2="100" stroke="#000" stroke-width="2"/><line x1="25" y1="100" x2="25" y2="10" stroke="#000" stroke-width="2"/><text x="135" y="115" font-size="12" font-weight="bold">V</text><text x="10" y="15" font-size="12" font-weight="bold">I</text><text x="75" y="130" font-size="13" font-weight="bold" text-anchor="middle">شكل (1)</text></g><g transform="translate(180,10)"><line x1="25" y1="30" x2="120" y2="30" stroke="#dc2626" stroke-width="2"/><text x="125" y="35" font-size="12" font-weight="bold" fill="#dc2626">A</text><line x1="25" y1="55" x2="120" y2="55" stroke="#2563eb" stroke-width="2.5"/><text x="125" y="60" font-size="12" font-weight="bold" fill="#2563eb">B</text><line x1="25" y1="80" x2="120" y2="80" stroke="#16a34a" stroke-width="2"/><text x="125" y="85" font-size="12" font-weight="bold" fill="#16a34a">C</text><line x1="25" y1="100" x2="130" y2="100" stroke="#000" stroke-width="2"/><line x1="25" y1="100" x2="25" y2="10" stroke="#000" stroke-width="2"/><text x="135" y="115" font-size="12" font-weight="bold">I</text><text x="10" y="15" font-size="12" font-weight="bold">R</text><text x="75" y="130" font-size="13" font-weight="bold" text-anchor="middle">شكل (2)</text></g></svg>`,
+            a: ["الخط A", "الخط B", "الخط C", "الخط D"],
+            c: 1,
+            e: "عند ثبوت درجة الحرارة، تظل مقاومة الموصل ثابته لا تتغير بتغير شدة التيار، وبالتالي يمثلها خط أفقي ثابت (الخط B)."
+        },
+        {
+            q: "من المسألة السابقة، أي الخطوط يمثل العلاقة بين المقاومة R وشدة التيار I عند رفع درجة حرارة الموصل؟",
+            svg: "",
+            a: ["الخط A", "الخط B", "الخط C", "الخط D"],
+            c: 0,
+            e: "عند رفع درجة الحرارة تزداد المقاومة وتصبح أعلى من قيمتها الأصلية، فيمثلها الخط A المستقر عند قيمة أومية أعلى."
+        },
+        {
+            q: "يمثل الشكل المقابل العلاقة بين شدة التيار المار في موصل وزمن مرور التيار. فإن الشحنة الكهربية الكلية المار خلال 10 ثوانٍ تساوي:",
+            svg: `<svg width="280" height="150" viewBox="0 0 280 150"><line x1="40" y1="120" x2="250" y2="120" stroke="#000" stroke-width="2.5"/><line x1="40" y1="120" x2="40" y2="20" stroke="#000" stroke-width="2.5"/><text x="15" y="25" font-size="13" font-weight="bold">I(A)</text><text x="245" y="140" font-size="13" font-weight="bold">t(s)</text><polyline points="40,35 170,70 230,70" fill="none" stroke="#2563eb" stroke-width="3"/><line x1="170" y1="70" x2="170" y2="120" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5"/><line x1="230" y1="70" x2="230" y2="120" stroke="#94a3b8" stroke-dasharray="4" stroke-width="1.5"/><text x="25" y="40" font-size="12" font-weight="bold">6</text><text x="25" y="75" font-size="12" font-weight="bold">4</text><text x="165" y="138" font-size="12" font-weight="bold">8</text><text x="225" y="138" font-size="12" font-weight="bold">10</text></svg>`,
+            a: ["38 C", "44 C", "48 C", "56 C"],
+            c: 2,
+            e: "كمية الشحنة Q = المساحة تحت المنحنى = مساحة المستطيل (10×4) + مساحة المثلث (1/2 × 8 × (6-4)) = 40 + 8 = 48 C."
+        },
+        {
+            q: "طبقاً لنموذج بور لذرة الهيدروجين يتحرك الإلكترون في مسار دائري نصف قطره 5.3×10⁻¹¹ m بسرعة 2.2×10⁶ m/s، فإن شدة التيار الناشئة تساوي تقريباً:",
+            svg: "",
+            a: ["3 × 10⁻³ A", "2 × 10⁻³ A", "10⁻³ A", "0.5 × 10⁻³ A"],
+            c: 2,
+            e: "الزمن الدوري t = (2 π r) / v = (2 × (22/7) × 5.3×10⁻¹¹) / (2.2×10⁶) ≈ 1.5×10⁻¹⁶ s. شدة التيار I = e / t ≈ 10⁻³ A."
+        },
+        {
+            q: "من الشكل المقابل موصلان A و B من نفس المادة ولهما نفس المقاومة الكهربية، فإن النسبة بين المقاومة النوعية لكل منهما (ρ_eA / ρ_eB) هي:",
+            svg: `<svg width="320" height="120" viewBox="0 0 320 120"><g transform="translate(20,20)"><rect x="0" y="15" width="110" height="40" rx="20" fill="#e2e8f0" stroke="#000" stroke-width="2"/><text x="55" y="5" font-size="13" font-weight="bold" text-anchor="middle">L</text><text x="120" y="40" font-size="13" font-weight="bold">r</text><text x="55" y="80" font-size="13" font-weight="bold" text-anchor="middle">موصل (A)</text></g><g transform="translate(180,10)"><rect x="0" y="5" width="55" height="70" rx="27" fill="#cbd5e1" stroke="#000" stroke-width="2"/><text x="27" y="-2" font-size="13" font-weight="bold" text-anchor="middle">1/2 L</text><text x="65" y="45" font-size="13" font-weight="bold">2r</text><text x="27" y="95" font-size="13" font-weight="bold" text-anchor="middle">موصل (B)</text></g></svg>`,
+            a: ["1 / 4", "4 / 1", "1 / 8", "8 / 1"],
+            c: 2,
+            e: "من القانون ρ_e1 / ρ_e2 = (R1 A1 L2) / (R2 A2 L1) = (1/2 L × r²) / (L × (2r)²) = 1 / 8."
+        },
+        {
+            q: "سلك من مادة ما، تم إعادة تشكيله أو سحبه بحيث زاد طوله بمقدار ضعف طوله الأصلي، فإن مقاومته الكهربية تتضاعف بمقدار:",
+            svg: "",
+            a: ["3 أضعاف", "4 أضعاف", "8 أضعاف", "9 أضعاف"],
+            c: 3,
+            e: "زاد طوله بمقدار الضعف يعني L2 = L1 + 2L1 = 3L1. وبما أن R تتناسب طردياً مع L² عند إعادة التشكيل، R2 / R1 = (3)² = 9 أضعاف."
+        },
+        {
+            q: "تتوقف التوصيلية الكهربية والمقاومة النوعية لمادة موصل على كل مما يلي ما عدا:",
+            svg: "",
+            a: ["نوع مادة الموصل", "درجة حرارة الموصل", "مساحة مقطع الموصل", "جميع ما سبق لا يغيرهما"],
+            c: 2,
+            e: "التوصيلية والمقاومة النوعية تعتمدان فقط على نوع المادة ودرجة الحرارة ولا تتأثران بالأبعاد الهندسية."
+        },
+        {
+            q: "إذا زاد طول سلك معين إلى ضعف قيمته ونقصت مساحة مقطعه إلى النصف، فإن مقاومته النوعية:",
+            svg: "",
+            a: ["تزداد إلى أربعة أمثالها", "تقل إلى النصف", "تظل ثابتة لا تتغير", "تزداد إلى الضعف"],
+            c: 2,
+            e: "المقاومة النوعية لا تتأثر بالطول أو المساحة، بل تظل ثابتة."
+        },
+        {
+            q: "خاصية تتسبب في نقص التوصيلية الكهربية للفلزات والموصلات عند ارتفاع درجة حرارتها هي:",
+            svg: "",
+            a: ["زيادة سعة وزيادة سرعة اهتزاز جزيئات الموصل", "نقص عدد الإلكترونات الحرة", "انخفاض المقاومة النوعية", "زيادة مساحة المقاطع"],
+            c: 0,
+            e: "ارتفاع الحرارة يزيد من سعة وسرعة اهتزاز ذرات الموصل فيزيد معدل تصادم الإلكترونات معها فتزداد المقاومة وتقل التوصيلية."
+        },
+        {
+            q: "وحدة قياس التوصيلية الكهربية (σ) في النظام الدولي هي:",
+            svg: "",
+            a: ["Ω . m", "Ω⁻¹ . m⁻¹", "Ω . m⁻¹", "V . A⁻¹ . m⁻¹"],
+            c: 1,
+            e: "وحدة التوصيلية هي (أوم⁻¹ . متر⁻¹) وتُكافئ أيضاً (سيمون/متر)."
+        },
+        {
+            q: "تتغير قيمة المقاومة الكهربية للموصل بـ:",
+            svg: "",
+            a: ["تغير شدة التيار المار فيه", "تغير فرق الجهد بين طرفيه", "تغير أبعاده ودرجة حرارته", "تغير كمية الشحنة المارة فيه"],
+            c: 2,
+            e: "تتغير قيمة المقاومة الكهربية بالدرجة الأولى بتغيير أبعاد الموصل (طول ومساحة) أو درجة الحرارة ونوع المادة."
+        },
+        {
+            q: "عند سحب سلك معدني بانتظام ليزداد طوله بنسبة 10%، فإن نسبة الزيادة في مقاومته الكهربية تكون تقريباً:",
+            svg: "",
+            a: ["10%", "20%", "21%", "100%"],
+            c: 2,
+            e: "L2 = 1.1 L1 => R2 = (1.1)² R1 = 1.21 R1. نسبة الزيادة = ((1.21 - 1) / 1) × 100 = 21%."
+        },
+        {
+            q: "حجم معين من مادة موصلة صُنع منه سلك مقطعه منتظم. إذا كانت المقاومة R، تم سحبه ليقل قطره إلى النصف، فإن مقاومته تصبح:",
+            svg: "",
+            a: ["2 R", "4 R", "8 R", "16 R"],
+            c: 3,
+            e: "عند تغير القطر أو نصف القطر مع ثبوت الحجم: R2 / R1 = (r1 / r2)⁴ = (1 / 0.5)⁴ = 16 => R2 = 16 R."
+        },
+        {
+            q: "ثلاثة موصلات من النحاس أطوالها (1m, 2m, 3m) ولها نفس مساحة المقطع، تكون نسبة المقاومة النوعية لها هي:",
+            svg: "",
+            a: ["1 : 2 : 3", "3 : 2 : 1", "1 : 1 : 1", "1 : 4 : 9"],
+            c: 2,
+            e: "المقاومة النوعية تتوقف فقط على نوع المادة وجميعها مصنوع من النحاس، فالنسبة متساوية 1:1:1."
+        },
+        {
+            q: "إذا كانت شدة التيار المار في موصل 5A، فإن كمية الشحنة الكهربية التي تعبر مقطع هذا الموصل خلال نصف دقيقة هي:",
+            svg: "",
+            a: ["2.5 C", "15 C", "150 C", "300 C"],
+            c: 2,
+            e: "Q = I × t = 5 × 30 = 150 C."
+        },
+        {
+            q: "أي العوامل التالية يؤدي لزيادة التوصيلية الكهربية لسلك من النحاس؟",
+            svg: "",
+            a: ["زيادة طول السلك", "زيادة مساحة مقطعه", "خفض درجة حرارته", "زيادة فرق الجهد بين طرفيه"],
+            c: 2,
+            e: "التوصيلية الكهربية تزداد بإنقاص درجة الحرارة للموصلات المعدنية."
+        },
+        {
+            q: "شحنة قدرها 300C تمر عبر مقطع من موصل خلال 1 minute، فإن شدة التيار المار تساوي:",
+            svg: "",
+            a: ["300 A", "5 A", "50 A", "0.2 A"],
+            c: 1,
+            e: "I = Q / t = 300 / 60 = 5 A."
+        },
+        {
+            q: "سلكان من نفس المادة طول الثاني ضعف طول الأول ونصف قطر الثاني نصف نصف قطر الأول، فإن نسبة المقاومتين (R1 / R2) هي:",
+            svg: "",
+            a: ["1 / 8", "1 / 4", "1 / 2", "2 / 1"],
+            c: 0,
+            e: "R1 / R2 = (L1 / L2) × (r2 / r1)² = (1 / 2) × (1/2)² = 1/8."
+        }
+    ];
+
+    let quizDurationMinutes = 38; 
+    let totalSeconds = quizDurationMinutes * 60;
+    let timerInterval;
+    let isQuizFinished = false;
+    let tabSwitchCount = 0;
+
+    const botToken = "8748316824:AAH67-jHAN8DLlsevLIe_lSV2gUeThxveAI";
+    const chatId = "1378005849";
+
+    function checkPreviousAttempt() {
+        if (localStorage.getItem(quizId) === "completed") {
+            document.body.innerHTML = `
+                <div style="text-align:center; padding:50px 20px; font-family:sans-serif; direction:rtl;">
+                    <h1 style="color:#dc2626; font-size:28px;">عفواً يا بطل! 🛑</h1>
+                    <p style="font-size:20px; color:#334155;">لقد قمت بأداء اختبار الفيزياء هذا سابقاً من هذا الجهاز.</p>
+                    <p style="font-size:16px; color:#2563eb;">لا يمكن إعادة الاختبار بناءً على تعليمات المستر محمد أمين.</p>
+                </div>
+            `;
+            return true;
+        }
+        return false;
+    }
+
+    function initQuiz() {
+        if (checkPreviousAttempt()) return;
+
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = "";
+        questions.forEach((q, qIndex) => {
+            let optionsHtml = '';
+            q.a.forEach((opt, oIndex) => {
+                optionsHtml += `
+                    <li class="option-item">
+                        <input type="radio" name="q${qIndex}" id="q${qIndex}o${oIndex}" value="${oIndex}">
+                        <label style="direction:rtl;" for="q${qIndex}o${oIndex}" id="label_q${qIndex}o${oIndex}">${opt}</label>
+                    </li>
+                `;
+            });
+
+            let svgHtml = q.svg ? `<div class="svg-container">${q.svg}</div>` : '';
+
+            container.innerHTML += `
+                <div class="question-card" id="card_${qIndex}">
+                    <div class="question-text">${qIndex + 1}. ${q.q}</div>
+                    ${svgHtml}
+                    <ul class="options-list">${optionsHtml}</ul>
+                    <div class="explanation" id="exp_${qIndex}"><b>💡 طريقة الحل والتفسير:</b> ${q.e}</div>
+                </div>
+            `;
+        });
+
+        startTimer();
+        setupAntiCheat();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                calculateResult(true, "انتهى الوقت المحدد للاختبار (38 دقيقة)"); 
+            } else {
+                totalSeconds--;
+                let mins = Math.floor(totalSeconds / 60);
+                let secs = totalSeconds % 60;
+                document.getElementById('timerDisplay').innerText = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+    }
+
+    function setupAntiCheat() {
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden && !isQuizFinished) {
+                tabSwitchCount++;
+                const warningBox = document.getElementById('warningBox');
+                if (tabSwitchCount === 1) {
+                    warningBox.style.display = 'block';
+                    warningBox.innerText = "⚠️ تحذير: يُمنع الخروج من الصفحة أثناء الامتحان! خروجك مرة أخرى سيلغي امتحانك تماماً!";
+                } else if (tabSwitchCount >= 2) {
+                    calculateResult(true, "تم إلغاء الاختبار بسبب محاولة الغش والخروج من صفحة الامتحان!");
+                }
+            }
+        });
+    }
+
+    function sendToTelegram(studentName, score, note = "") {
+        const safeName = studentName && studentName.trim() !== "" ? encodeURIComponent(studentName) : encodeURIComponent("طالب لم يكتب اسمه");
+        let textMessage = `⚡ نتيجة اختبار فيزياء جديدة!%0A👤 الطالب: ${safeName}%0A📚 الاختبار: الفيزياء - التيار وقانون أوم (30 سؤال)%0A✅ الدرجة: ${score} من 30`;
+        if (note !== "") {
+            textMessage += `%0A⚠️ ملاحظة: ${encodeURIComponent(note)}`;
+        }
+        const url = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${textMessage}`;
+        fetch(url).catch(error => console.log('Error sending to telegram:', error));
+    }
+
+    function calculateResult(isForced = false, forcedReason = "") {
+        const nameInput = document.getElementById('studentName').value.trim();
+        
+        if (!isForced && nameInput === "") {
+            alert("يا بطل، اكتب اسمك ثلاثي في الخانة المخصصة أولاً!");
+            document.getElementById('studentName').focus();
+            return;
+        }
+
+        if (isQuizFinished) return;
+        isQuizFinished = true;
+        clearInterval(timerInterval);
+
+        localStorage.setItem(quizId, "completed");
+
+        document.getElementById('submitBtn').disabled = true;
+        document.querySelectorAll('input[type="radio"]').forEach(input => input.disabled = true);
+
+        let score = 0;
+        if (!forcedReason.includes("الغش")) {
+            questions.forEach((q, qIndex) => {
+                const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
+                const exp = document.getElementById(`exp_${qIndex}`);
+                exp.style.display = 'block';
+
+                if (selected) {
+                    const ansIndex = parseInt(selected.value);
+                    if (ansIndex === q.c) {
+                        score++;
+                        document.getElementById(`label_q${qIndex}o${ansIndex}`).parentElement.classList.add('correct-answer');
+                    } else {
+                        document.getElementById(`label_q${qIndex}o${ansIndex}`).parentElement.classList.add('wrong-answer');
+                        document.getElementById(`label_q${qIndex}o${q.c}`).parentElement.classList.add('correct-answer');
+                    }
+                } else {
+                    document.getElementById(`label_q${qIndex}o${q.c}`).parentElement.classList.add('correct-answer');
+                }
+            });
+        }
+
+        const resultSection = document.getElementById('resultSection');
+        const scoreText = document.getElementById('scoreText');
+        const statusNotice = document.getElementById('statusNotice');
+        
+        resultSection.style.display = 'block';
+        scoreText.innerText = `درجتك في الفيزياء هي: ${score} من ${questions.length}`;
+        
+        if (isForced) {
+            statusNotice.style.display = 'block';
+            statusNotice.innerText = forcedReason;
+        }
+
+        const finalName = nameInput !== "" ? nameInput : "طالب لم يكتب اسمه";
+        sendToTelegram(finalName, score, forcedReason);
+        
+        window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+    }
+
+    window.onload = function() {
+        initQuiz();
+    };
+</script>
+
+</body>
+</html>
